@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة إدارة المعرض — إبراهيم حسن</title>
+<style>
+:root{
+  --wood-950:#04140c;--wood-800:#0b271b;--emerald:#123b29;--emerald-2:#1b4a37;
+  --gold:#c9a13b;--gold-2:#dcb56e;--gold-3:#f6e7c8;--cream:#f0e6d2;--cream-dim:#c8bda4;
+  --line:rgba(220,181,110,.28);--line-soft:rgba(220,181,110,.14);
+  --card:linear-gradient(168deg,rgba(29,77,57,.6),rgba(11,39,27,.78) 58%,rgba(4,18,12,.92));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(90% 38% at 50% 0%, #0d3a29 0%, rgba(13,58,41,0) 68%),
+    radial-gradient(130% 90% at 50% 40%, #0b271b 0%, #04140c 88%);
+  background-attachment:fixed;color:var(--cream);min-height:100vh;-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+header{text-align:center;padding:26px 0 8px}
+.emblem{width:78px;height:78px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px;
+  box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.emblem span{font-family:Georgia,serif;font-size:30px;font-weight:700;color:var(--gold-2);letter-spacing:1px}
+header h1{font-size:22px;font-weight:800;color:var(--gold-3)}
+header .sub{font-size:12.5px;color:var(--cream-dim);letter-spacing:3px;margin-top:4px;font-family:Georgia,serif}
+.gate{max-width:360px;margin:34px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+  padding:26px 22px;text-align:center;box-shadow:0 12px 26px rgba(0,0,0,.55)}
+.gate h2{font-size:17px;color:var(--gold-2);margin-bottom:6px}
+.gate p{font-size:12.5px;color:var(--cream-dim);margin-bottom:14px}
+.gate input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(4,18,12,.65);
+  color:var(--cream);font-family:inherit;font-size:16px;text-align:center;letter-spacing:3px;outline:none}
+.gate input:focus{border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;font-family:inherit;font-weight:700;
+  border-radius:12px;border:none;cursor:pointer;padding:12px 18px;font-size:14.5px}
+.btn-brass{background:linear-gradient(160deg,#e8c884,#c9a13b 55%,#9a7524);color:#06231a;flex:1}
+.btn-wood{background:rgba(27,74,55,.55);color:var(--gold-3);border:1px solid var(--line-soft)}
+.btn-red{background:rgba(122,32,26,.45);color:#f2c1b8;border:1px solid rgba(242,193,184,.25)}
+.btn:disabled{opacity:.5;cursor:default}
+.gate .err{color:#f2a99c;font-size:12.5px;min-height:18px;margin-top:10px}
+.gate .lock{color:#f2a99c;font-weight:700}
+.panel{display:none}
+.panel.on{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.toolbar .btn{flex:1;min-width:140px}
+.status{font-size:12.5px;color:var(--cream-dim);background:rgba(11,39,27,.55);border:1px solid var(--line-soft);
+  border-radius:12px;padding:10px 14px;margin-bottom:14px;line-height:1.7}
+.cards{display:flex;flex-direction:column;gap:12px}
+.wcard{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:12px;
+  display:flex;gap:12px;align-items:flex-start;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.wcard img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line-soft);flex:none}
+.wmain{flex:1;min-width:0}
+.wmain input,.wmain textarea,.wmain select{width:100%;font-family:inherit;font-size:13px;color:var(--cream);
+  background:rgba(4,18,12,.6);border:1px solid var(--line-soft);border-radius:9px;padding:7px 9px;margin-bottom:6px;outline:none}
+.wmain input:focus,.wmain textarea:focus{border-color:var(--gold)}
+.wmain textarea{resize:vertical;min-height:52px}
+.wops{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.wops button{font-family:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:6px 10px;cursor:pointer;
+  background:rgba(27,74,55,.5);color:var(--gold-3);border:1px solid var(--line-soft)}
+.wops button.del{background:rgba(122,32,26,.4);color:#f2c1b8;border-color:rgba(242,193,184,.22)}
+.badge{display:inline-block;font-size:11px;color:#06231a;background:var(--gold);border-radius:99px;padding:2px 9px;font-weight:700}
+.note{font-size:11.5px;color:var(--cream-dim);line-height:1.8;margin-top:18px;border-top:1px solid var(--line-soft);padding-top:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0e3524;color:var(--gold-3);
+  border:1px solid var(--line);border-radius:99px;padding:10px 22px;font-size:13.5px;font-weight:700;
+  box-shadow:0 10px 24px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+#fileIn{display:none}
+.gate input[type=password]{-webkit-text-security:disc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="emblem"><span>IH</span></div>
+    <h1>لوحة إدارة المعرض</h1>
+    <div class="sub">IBRAHEM HUSSEN · FURNITURE &amp; MOBILIA</div>
+  </header>
+
+  <!-- بوابة الرقم السري -->
+  <div class="gate" id="gate">
+    <h2>🔐 دخول محمي</h2>
+    <p>اكتب الرقم السري عشان تقدر تعدّل صور المعرض</p>
+    <input type="password" id="pw" placeholder="• • • • • •" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn btn-brass" id="go" style="width:100%">دخول</button>
+    <button class="btn btn-wood" id="chg" style="width:100%;margin-top:8px">🔑 تغيير الرقم السري</button>
+    <div id="chgbox" style="display:none;margin-top:12px">
+      <input type="password" id="np1" placeholder="الرقم الجديد" style="margin-bottom:8px;-webkit-text-security:disc">
+      <input type="password" id="np2" placeholder="أكّد الرقم الجديد" style="margin-bottom:8px;-webkit-text-security:disc">
+      <button class="btn btn-brass" id="npSave" style="width:100%">حفظ الرقم الجديد</button>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div class="panel" id="panel">
+    <div class="status" id="status">جاري تحميل نسخة التطبيق الحالية…</div>
+    <div class="toolbar">
+      <button class="btn btn-brass" id="addBtn">➕ إضافة صور</button>
+      <button class="btn btn-brass" id="expBtn">⬇️ تصدير نسخة التطبيق المحدثة</button>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" multiple>
+    <div class="cards" id="cards"></div>
+    <div class="note">
+      <b style="color:var(--gold-2)">طريقة الاستخدام:</b><br>
+      1) عدّل العناوين أو الأوصاف أو امسح أو رتّب بالأزرار (فوق/تحت).<br>
+      2) «إضافة صور» تجيب صور من الموبايل وبتنضغط تلقائيًا.<br>
+      3) «تصدير نسخة التطبيق» بينزّل ملف <b>ibrahem_mobilia.html</b> شامل كل التعديلات.<br>
+      4) ابعت الملف النازل للمساعد وهيرفعه على موقع التطبيق فورًا، أو استخدم إدارة المعرض داخل التطبيق نفسه.
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var works=[],baseHtml=null,tries=0;
+
+/* ---------- الرقم السري ---------- */
+var LS_PASS='ih_admin_pass',LS_LOCK='ih_admin_lock';
+function storedPass(){try{return localStorage.getItem(LS_PASS)||''}catch(e){return ''}}
+function curPass(){return storedPass()||'IH2026'}
+function locked(){try{var t=+localStorage.getItem(LS_LOCK)||0;return t>Date.now()}catch(e){return false}}
+function lockNow(){try{localStorage.setItem(LS_LOCK,String(Date.now()+60000))}catch(e){}}
+function lockLeft(){try{return Math.ceil(((+localStorage.getItem(LS_LOCK)||0)-Date.now())/1000)}catch(e){return 0}}
+
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
+
+function tryLogin(){
+  if(locked()){$('err').innerHTML='<span class="lock">مؤقّتًا مرفوض — استنى '+lockLeft()+' ثانية</span>';return}
+  if($('pw').value===curPass()){
+    tries=0;$('gate').classList.add('hidden');$('panel').classList.add('on');
+    $('pw').value='';loadApp();
+  }else{
+    tries++;
+    if(tries>=3){lockNow();$('err').innerHTML='<span class="lock">3 محاولات غلط — مؤقّتًا مرفوض 60 ثانية</span>'}
+    else $('err').textContent='الرقم السري غلط ('+tries+' من 3)';
+  }
+}
+$('go').onclick=tryLogin;
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin()});
+$('chg').onclick=function(){var b=$('chgbox');b.style.display=b.style.display==='none'?'block':'none'};
+$('npSave').onclick=function(){
+  var a=$('np1').value,b=$('np2').value;
+  if(a.length<4){toast('الرقم لازم 4 خانات على الأقل');return}
+  if(a!==b){toast('الرقمين مش متطابقين');return}
+  try{localStorage.setItem(LS_PASS,a)}catch(e){}
+  $('np1').value=$('np2').value='';$('chgbox').style.display='none';toast('تم تغيير الرقم السري ✓');
+};
+
+/* ---------- تحميل نسخة التطبيق ---------- */
+var APP_URL='https://abw187356-hash.github.io/ibrahem-mobilia/ibrahem_mobilia.html';
+function parseWorks(html){
+  var m=html.match(/var WORKS=\[([\s\S]*?)\];/);
+  if(!m)return null;
+  try{return Function('return ['+m[1]+']')()}catch(e){return null}
+}
+function setStatus(html){$('status').innerHTML=html}
+function loadApp(){
+  setStatus('جاري تحميل النسخة المنشورة…');
+  fetch(APP_URL,{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw 0;return r.text();
+  }).then(function(html){
+    var w=parseWorks(html);
+    if(!w)throw 0;
+    baseHtml=html;works=w;render();
+    setStatus('✓ اتحمّلت النسخة المنشورة — '+works.length+' صورة. عدّل براحتك وصدّر في الآخر.');
+  }).catch(function(){
+    setStatus('⚠️ مقدرتش أجيب النسخة المنشورة تلقائيًا.<br>ارفع ملف التطبيق الحالي (ibrahem_mobilia.html) من جهازك عشان تشتغل عليه:');
+    var f=document.createElement('input');f.type='file';f.accept='.html,text/html';
+    f.onchange=function(){var r=new FileReader();r.onload=function(){baseHtml=r.result;works=parseWorks(baseHtml)||[];render();setStatus('✓ اتحمّل من الملف — '+works.length+' صورة')};r.readAsText(f.files[0])};
+    document.body.appendChild(f);f.click();
+  });
+}
+
+/* ---------- الضغط والدمج ---------- */
+function compress(file,cb){
+  var img=new Image(),r=new FileReader();
+  r.onload=function(){img.onload=function(){
+    var MAX=1000,w=img.width,h=img.height;
+    if(w>MAX){h=Math.round(h*MAX/w);w=MAX}
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    var q=0.74,out=c.toDataURL('image/jpeg',q);
+    while(out.length>102400&&q>0.5){q-=0.08;out=c.toDataURL('image/jpeg',q)}
+    cb(out);
+  };img.src=r.result};
+  r.readAsDataURL(file);
+}
+
+/* ---------- العرض والتعديل ---------- */
+var CATS=['مطابخ','دواليب','وحدات تلفزيون','درسنج','أخرى'];
+function render(){
+  var box=$('cards');box.innerHTML='';
+  works.forEach(function(w,i){
+    var d=document.createElement('div');d.className='wcard';
+    d.innerHTML=
+      '<img src="'+w.src+'" alt="">'+
+      '<div class="wmain">'+
+        '<span class="badge">'+(i+1)+' / '+works.length+'</span>'+
+        '<input data-f="t" value="'+esc(w.t)+'" placeholder="العنوان">'+
+        '<textarea data-f="d" placeholder="الوصف">'+esc(w.d)+'</textarea>'+
+        '<select data-f="c">'+CATS.map(function(c){return '<option'+(c===w.c?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'+
+        '<div class="wops">'+
+          '<button data-op="up">▲ فوق</button>'+
+          '<button data-op="dn">▼ تحت</button>'+
+          '<button data-op="img">🔄 صورة بديلة</button>'+
+          '<button class="del" data-op="del">🗑 حذف</button>'+
+        '</div>'+
+      '</div>';
+    d.querySelector('[data-f=t]').oninput=function(e){w.t=e.target.value};
+    d.querySelector('[data-f=d]').oninput=function(e){w.d=e.target.value};
+    d.querySelector('[data-f=c]').onchange=function(e){w.c=e.target.value};
+    var ops=d.querySelectorAll('.wops button');
+    ops[0].onclick=function(){if(i>0){works.splice(i-1,0,works.splice(i,1)[0]);render()}};
+    ops[1].onclick=function(){if(i<works.length-1){works.splice(i+1,0,works.splice(i,1)[0]);render()}};
+    ops[2].onclick=function(){pick(function(u){w.src=u;render()})};
+    ops[3].onclick=function(){if(confirm('تحذف «'+w.t+'»؟')){works.splice(i,1);render()}};
+    box.appendChild(d);
+  });
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function pick(cb){
+  var f=document.createElement('input');f.type='file';f.accept='image/*';
+  f.onchange=function(){compress(f.files[0],cb)};
+  document.body.appendChild(f);f.click();
+}
+$('addBtn').onclick=function(){
+  var f=$('fileIn');f.value='';
+  f.onchange=function(){
+    var files=[].slice.call(f.files),done=0;
+    if(!files.length)return;
+    setStatus('جاري ضغط '+files.length+' صورة…');
+    files.forEach(function(fl){compress(fl,function(u){
+      works.push({t:'عمل جديد',d:'وصف قصير للشغل.',c:'أخرى',src:u});
+      done++;if(done===files.length){render();setStatus('✓ اتضافت '+files.length+' صورة — '+works.length+' صورة في المعرض')}
+    })});
+  };
+  f.click();
+};
+
+/* ---------- التصدير ---------- */
+$('expBtn').onclick=exportNow;
+function buildExport(){
+  if(!baseHtml)return null;
+  return baseHtml.replace(/var WORKS=\[[\s\S]*?\];/,'var WORKS='+JSON.stringify(works.map(function(w){return{t:w.t,d:w.d,c:w.c||'',src:w.src}}))+';');
+}
+function exportNow(){
+  if(!baseHtml){toast('حمّل النسخة الأول');return}
+  var html=buildExport();
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download='ibrahem_mobilia.html';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('تم التصدير ✓ ابعت الملف للمساعد يرفعه');
+}
+window.__ih={get works(){return works},render:render,load:loadApp,build:buildExport};
+})();
+</script>
+</body>
+</html>
